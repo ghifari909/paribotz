@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PARIBOTZ - WhatsApp Bot</title>
+    <!-- Favicon lokal -->
+    <link rel="icon" href="paribotz.ico" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Particles.js library -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        /* PARTICLE BACKGROUND */
+        #particles-js {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-color: var(--primary-bg);
+            opacity: 0.5;
+        }
+
+        .dark-mode #particles-js {
+            opacity: 0.3;
+        }
+
+        /* Ensure content stays above particles */
+        .navbar, .section, .music-control {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Rest of your existing CSS... */
+        :root {
+            --primary-bg: #f8f9fa;
+            --secondary-bg: #ffffff;
+            --text-color: #2d3748;
+            --accent-color: #4a6fa5;
+            --accent-secondary: #5d8bf4;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --card-border: rgba(0, 0, 0, 0.08);
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --stat-bg: rgba(74, 111, 165, 0.05);
+            --navbar-bg: rgba(255, 255, 255, 0.95);
+            --mobile-menu-bg: #ffffff;
+            --mobile-menu-text: #2d3748;
+            --mobile-menu-border: #e2e8f0;
+        }
+
+        .dark-mode {
+            --primary-bg: #121212;
+            --secondary-bg: #1e1e1e;
+            --text-color: #f8f9fa;
+            --accent-color: #5d8bf4;
+            --accent-secondary: #4a6fa5;
+            --card-bg: rgba(30, 30, 30, 0.95);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --stat-bg: rgba(93, 139, 244, 0.05);
+            --navbar-bg: rgba(30, 30, 30, 0.95);
+            --mobile-menu-bg: #1e1e1e;
+            --mobile-menu-text: #f8f9fa;
+            --mobile-menu-border: #2d3748;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: var(--navbar-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid var(--card-border);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .dark-mode .navbar {
+            background: rgba(30, 30, 30, 0.95);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--accent-color), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text-color);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-color);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(45deg, var(--accent-color), var(--accent-secondary));
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Theme Toggle Button - Improved */
+        .theme-toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            border-radius: 30px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 0 5px;
+            box-shadow: 0 2px 5px var(--shadow-color);
+        }
+
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            transition: all 0.3s ease;
+            left: 4px;
+        }
+
+        .dark-mode .theme-toggle::before {
+            transform: translateX(30px);
+            background: var(--accent-secondary);
+        }
+
+        .theme-toggle i {
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle .fa-sun {
+            color: #f39c12;
+            margin-right: auto;
+        }
+
+        .theme-toggle .fa-moon {
+            color: #2c3e50;
+            margin-left: auto;
+        }
+
+        .dark-mode .theme-toggle .fa-sun {
+            color: #f1c40f;
+        }
+
+        .dark-mode .theme-toggle .fa-moon {
+            color: #ecf0f1;
+        }
+
+        /* Mobile Menu Styles - Improved */
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            width: 30px;
+            height: 24px;
+            justify-content: space-between;
+            position: relative;
+            z-index: 1001;
+        }
+
+        .mobile-menu span {
+            display: block;
+            width: 100%;
+            height: 3px;
+            background: var(--text-color);
+            border-radius: 3px;
+            transition: all 0.3s ease;
+            transform-origin: center;
+        }
+
+        /* Animasi saat aktif */
+        .mobile-menu.active span:nth-child(1) {
+            transform: translateY(10px) rotate(45deg);
+            background: var(--accent-color);
+        }
+
+        .mobile-menu.active span:nth-child(2) {
+            opacity: 0;
+            transform: scale(0);
+        }
+
+        .mobile-menu.active span:nth-child(3) {
+            transform: translateY(-10px) rotate(-45deg);
+            background: var(--accent-color);
+        }
+
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .menu-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Mobile Nav Links - Improved */
+        @media (max-width: 768px) {
+            .mobile-menu {
+                display: flex;
+            }
+            
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                background: var(--mobile-menu-bg);
+                backdrop-filter: blur(12px);
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 100px 30px 30px;
+                box-shadow: -5px 0 15px var(--shadow-color);
+                transition: all 0.5s cubic-bezier(0.77, 0.2, 0.05, 1.0);
+                z-index: 1000;
+                border-left: 1px solid var(--mobile-menu-border);
+            }
+
+            .nav-links.active {
+                right: 0;
+            }
+
+            .nav-links a {
+                width: 100%;
+                padding: 15px 0;
+                font-size: 1.1rem;
+                border-bottom: 1px solid var(--mobile-menu-border);
+                transition: all 0.3s ease;
+                color: var(--mobile-menu-text);
+            }
+
+            .nav-links a:hover {
+                color: var(--accent-color);
+                padding-left: 10px;
+                background: transparent;
+            }
+
+            .theme-toggle-container {
+                margin-left: auto;
+                margin-right: 15px;
+            }
+        }
+
+        /* Sections */
+        .section {
+            min-height: 100vh;
+            padding: 100px 2rem 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Home Section - Updated Structure */
+        .home-container {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .banner-section {
+            aspect-ratio: 16/9;
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            background-color: var(--secondary-bg);
+            box-shadow: 0 10px 30px var(--shadow-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .banner-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url('banner.png') center/cover no-repeat;
+            opacity: 0.15;
+            z-index: 1;
+        }
+
+        .banner-content {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            padding: 4rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        /* Hapus banner-img dari home section */
+        .banner-content h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, var(--accent-color), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .banner-content p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(45deg, var(--accent-color), var(--accent-secondary));
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(74, 111, 165, 0.3);
+        }
+
+        /* Stats Dashboard - Updated Layout */
+        .stats-dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            padding: 2rem;
+            background: var(--stat-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            width: 100%;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            background: var(--stat-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(74, 111, 165, 0.1);
+        }
+
+        .stat-item i {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--accent-color), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.8;
+            line-height: 1.3;
+        }
+
+        /* Profile Section - Diperbarui */
+        .profile {
+            background-color: var(--secondary-bg);
+        }
+
+        .profile-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .profile-text {
+            text-align: left;
+        }
+
+        .profile h2 {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            color: var(--accent-color);
+            text-align: center;
+        }
+
+        .profile-description {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: var(--text-color);
+            opacity: 0.8;
+            text-align: justify; /* Teks rata kiri-kanan */
+        }
+
+        .profile-description p {
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-image {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .profile-img {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--accent-color), var(--accent-secondary));
+            padding: 5px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .profile-img img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Pricelist Section */
+        .pricelist {
+            background-color: var(--primary-bg);
+        }
+
+        .pricelist h2 {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 3rem;
+            color: var(--accent-secondary);
+        }
+
+        .price-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .price-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid var(--card-border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px var(--shadow-color);
+        }
+
+        .price-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(74, 111, 165, 0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s ease;
+            opacity: 0;
+        }
+
+        .price-card:hover::before {
+            opacity: 1;
+            animation: shine 1.5s ease-in-out;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .price-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(74, 111, 165, 0.2);
+        }
+
+        .price-card h3 {
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .price-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .price-table th,
+        .price-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--card-border);
+            transition: all 0.3s ease;
+        }
+
+        .price-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .price-table th {
+            background: linear-gradient(45deg, var(--accent-color), var(--accent-secondary));
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .price-table tr:hover td {
+            background: rgba(74, 111, 165, 0.05);
+        }
+
+        .price-table td:last-child {
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        /* Card khusus untuk Paripanels - Diperbarui */
+        .paripanels-card {
+            grid-column: 1 / -1;
+        }
+
+        .paripanels-card .price-table {
+            display: table;
+            width: 100%;
+        }
+
+        /* Flash Sale Badge */
+        .flash-sale-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #ff6b6b, #ff9e6b);
+            color: white;
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            border-radius: 20px;
+            margin-left: 10px;
+            animation: pulse 2s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Styling untuk tabel Paripanels yang diperbarui */
+        .paripanels-card .price-table th:nth-child(1),
+        .paripanels-card .price-table td:nth-child(1) {
+            width: 12%;
+        }
+
+        .paripanels-card .price-table th:nth-child(2),
+        .paripanels-card .price-table td:nth-child(2) {
+            width: 10%;
+            text-align: center;
+        }
+
+        .paripanels-card .price-table th:nth-child(3),
+        .paripanels-card .price-table td:nth-child(3) {
+            width: 10%;
+            text-align: center;
+        }
+
+        .paripanels-card .price-table th:nth-child(4),
+        .paripanels-card .price-table td:nth-child(4) {
+            width: 10%;
+            text-align: center;
+        }
+
+        .paripanels-card .price-table th:nth-child(5),
+        .paripanels-card .price-table td:nth-child(5) {
+            width: 12%;
+            text-align: right;
+        }
+
+        .paripanels-card .price-table th:nth-child(6),
+        .paripanels-card .price-table td:nth-child(6) {
+            width: 30%;
+            text-align: left;
+            padding-left: 15px;
+        }
+
+        .spec-icon {
+            font-size: 1.2rem;
+            margin-right: 5px;
+            color: var(--accent-color);
+        }
+
+        .plan-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        .economy-badge {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            color: white;
+        }
+
+        .premium-badge {
+            background: linear-gradient(45deg, #2196F3, #03A9F4);
+            color: white;
+        }
+
+        .business-badge {
+            background: linear-gradient(45deg, #9C27B0, #673AB7);
+            color: white;
+        }
+
+        .ultra-badge {
+            background: linear-gradient(45deg, #FF9800, #FF5722);
+            color: white;
+        }
+
+        .keterangan-cell {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.8;
+            line-height: 1.4;
+            border-radius: 8px;
+            padding: 8px 12px;
+            background: rgba(74, 111, 165, 0.05);
+        }
+
+        .benefits-card {
+            background: rgba(74, 111, 165, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 3rem;
+            border: 1px solid rgba(74, 111, 165, 0.2);
+        }
+
+        .benefits-card h3 {
+            color: var(--accent-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .benefits-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        .benefit-item i {
+            color: var(--accent-color);
+        }
+
+        /* Payment Section */
+        .payment {
+            background-color: var(--secondary-bg);
+        }
+
+        .payment h2 {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 3rem;
+            color: var(--accent-secondary);
+        }
+
+        .payment-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        .qris-section {
+            text-align: center;
+        }
+
+        .qris-section h3 {
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .qris-code {
+            width: 350px;
+            height: 350px;
+            background: #ffffff;
+            border-radius: 15px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #000000;
+            font-weight: bold;
+            box-shadow: 0 5px 15px var(--shadow-color);
+        }
+
+        .qris-code img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .payment-methods {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 5px 15px var(--shadow-color);
+        }
+
+        .payment-methods h3 {
+            color: var(--accent-secondary);
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .payment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .payment-item:last-child {
+            border-bottom: none;
+        }
+
+        .payment-label {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .payment-label i {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+        }
+
+        .payment-number {
+            font-family: 'Courier New', monospace;
+            background: rgba(74, 111, 165, 0.1);
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .payment-number:hover {
+            background: rgba(74, 111, 165, 0.2);
+        }
+
+        /* Contact Section - Diperbarui */
+        .contact {
+            background-color: var(--primary-bg);
+        }
+
+        .contact h2 {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 3rem;
+            color: var(--accent-color);
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        /* Card khusus untuk saluran WhatsApp - Diperbarui */
+        .channel-card {
+            grid-column: 1 / -1;
+            max-width: 100%;
+        }
+
+        @media (min-width: 992px) {
+            .channel-card {
+                grid-column: span 3;
+            }
+        }
+
+        .contact-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            border: 1px solid var(--card-border);
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px var(--shadow-color);
+        }
+
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(74, 111, 165, 0.2);
+        }
+
+        .contact-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--accent-secondary);
+        }
+
+        .contact-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        .contact-link {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(45deg, var(--accent-color), var(--accent-secondary));
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .contact-link:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(74, 111, 165, 0.3);
+        }
+
+        /* Music Controls */
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: linear-gradient(45deg, var(--accent-color), var(--accent-secondary));
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: #ffffff;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(74, 111, 165, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .music-control:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 25px rgba(74, 111, 165, 0.5);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 1024px) {
+            .contact-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .channel-card {
+                grid-column: span 2;
+            }
+            
+            .paripanels-card .price-table {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu {
+                display: flex;
+            }
+            
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                background: var(--mobile-menu-bg);
+                backdrop-filter: blur(12px);
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 80px 30px 30px;
+                box-shadow: -5px 0 15px rgba(0,0,0,0.3);
+                transition: all 0.5s cubic-bezier(0.77, 0.2, 0.05, 1.0);
+                z-index: 1000;
+            }
+
+            .nav-links.active {
+                right: 0;
+            }
+
+            .nav-links a {
+                width: 100%;
+                padding: 15px 0;
+                font-size: 1.1rem;
+                border-bottom: 1px solid var(--mobile-menu-border);
+                transition: all 0.3s ease;
+            }
+
+            .nav-links a:hover {
+                color: var(--accent-color);
+                padding-left: 10px;
+                background: transparent;
+            }
+
+            .banner-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .banner-content p {
+                font-size: 1.2rem;
+            }
+
+            /* Profile layout untuk mobile */
+            .profile-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 2rem;
+            }
+
+            .profile-text {
+                order: 2;
+            }
+
+            .profile-image {
+                order: 1;
+            }
+
+            .profile-img {
+                width: 200px;
+                height: 200px;
+            }
+
+            .profile h2 {
+                font-size: 2.2rem;
+            }
+
+            .profile-description {
+                font-size: 1rem;
+                text-align: justify;
+            }
+
+            /* Updated Mobile Stats Dashboard */
+            .stats-dashboard {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 1rem;
+                gap: 0.8rem;
+            }
+            
+            .stat-item {
+                padding: 1rem 0.5rem;
+            }
+            
+            .stat-number {
+                font-size: 1.8rem;
+            }
+
+            .stat-label {
+                font-size: 0.8rem;
+            }
+
+            /* Paripanels card untuk mobile */
+            .paripanels-card {
+                grid-column: auto;
+                overflow-x: auto;
+            }
+
+            .paripanels-card .price-table {
+                display: block;
+                min-width: 800px;
+            }
+
+            .payment-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .qris-code {
+                width: 300px;
+                height: 300px;
+            }
+
+            .section {
+                padding: 80px 1rem 30px;
+            }
+
+            /* Contact grid untuk mobile */
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .channel-card {
+                grid-column: auto;
+            }
+            
+            .plan-badge {
+                display: block;
+                margin: 5px 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-item {
+                padding: 1.2rem;
+            }
+
+            .qris-code {
+                width: 250px;
+                height: 250px;
+            }
+
+            .banner-content h1 {
+                font-size: 2rem;
+            }
+
+            .banner-content p {
+                font-size: 1rem;
+            }
+            
+            /* Paripanels table untuk mobile yang lebih kecil */
+            .paripanels-card .price-table {
+                min-width: 600px;
+            }
+            
+            .price-table th, 
+            .price-table td {
+                padding: 8px 10px;
+                font-size: 0.8rem;
+            }
+            
+            .spec-icon {
+                font-size: 1rem;
+            }
+            
+            .keterangan-cell {
+                font-size: 0.75rem;
+                padding: 6px 8px;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .fade-in.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--primary-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, var(--accent-color), var(--accent-secondary));
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles Background Container -->
+    <div id="particles-js"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">PARIBOTZ</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#profile">Profile</a></li>
+                <li><a href="#pricelist">Pricelist</a></li>
+                <li><a href="#payment">Payment</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="theme-toggle-container">
+                <div class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-sun"></i>
+                    <i class="fas fa-moon"></i>
+                </div>
+                <div class="mobile-menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Section - Updated Structure -->
+    <section id="home" class="section">
+        <div class="container home-container">
+            <!-- Banner Section -->
+            <div class="banner-section">
+                <div class="banner-content fade-in">
+                    <!-- Gambar lingkaran dihapus dari banner -->
+                    <h1>PARIBOTZ</h1>
+                    <p>Bot WhatsApp Premium untuk Masa Kini</p>
+                    <a href="#profile" class="cta-button">
+                        <i class="fas fa-rocket"></i> Start
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Stats Dashboard -->
+            <div class="stats-dashboard fade-in">
+                <div class="stat-item">
+                    <i class="fas fa-users"></i>
+                    <div class="stat-number" id="userCount">1000+</div>
+                    <div class="stat-label">Pengguna Aktif</div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-cogs"></i>
+                    <div class="stat-number" id="featureCount">500+</div>
+                    <div class="stat-label">Fitur Tersedia</div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-clock"></i>
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Layanan Aktif</div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-server"></i>
+                    <div class="stat-number" id="uptimeCount">99.9%</div>
+                    <div class="stat-label">Uptime Server</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Profile Section - Diperbarui -->
+    <section id="profile" class="section profile">
+        <div class="container">
+            <div class="profile-content fade-in">
+                <div class="profile-text">
+                    <h2>Tentang PARIBOTZ</h2>
+                    <div class="profile-description">
+                        <p>PARIBOTZ adalah Nama yang di ambil Dari pembuatnya Yaitu AL GHIFARI, bot WhatsApp premium yang dirancang khusus untuk memenuhi kebutuhan digital masa kini. Dengan teknologi canggih dan fitur lengkap.</p>
+                        <p>Bot ini dilengkapi dengan berbagai fitur unggulan seperti auto-respon, anti-link, command hiburan, tools admin grup, dan masih banyak lagi. PARIBOTZ tidak hanya sekadar bot biasa, tetapi juga partner digital yang dapat membantu mengoptimalkan produktivitas dan interaksi dalam grup maupun chat personal.</p>
+                        <p>Dengan server yang stabil 24/7,dan menggunakan web API yaitu BETABOTZ API , dukungan teknis profesional, dan update berkala, PARIBOTZ menjamin pengalaman pengguna yang memuaskan untuk semua kalangan - mulai dari bisnis, komunitas, edukasi, hingga gaming.</p>
+                    </div>
+                </div>
+                <div class="profile-image">
+                    <div class="profile-img">
+                        <img src="pp.jpg" alt="PARIBOTZ Profile">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricelist Section -->
+    <section id="pricelist" class="section pricelist">
+        <div class="container">
+            <h2 class="fade-in">Paket Premium</h2>
+            
+            <div class="price-grid fade-in">
+                <!-- Paket Premium Personal -->
+                <div class="price-card">
+                    <h3><i class="fas fa-crown"></i> Paket Premium Personal</h3>
+                    <table class="price-table">
+                        <thead>
+                            <tr>
+                                <th>Durasi</th>
+                                <th>Harga</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Harian</td><td>Rp 2.000</td></tr>
+                            <tr><td>Mingguan</td><td>Rp 10.000</td></tr>
+                            <tr><td>Bulanan</td><td>Rp 30.000</td></tr>
+                            <tr><td>Tahunan</td><td>Rp 100.000</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Sewa Bot Grup -->
+                <div class="price-card">
+                    <h3><i class="fas fa-users"></i> Sewa Bot Jaga Grup</h3>
+                    <table class="price-table">
+                        <thead>
+                            <tr>
+                                <th>Durasi</th>
+                                <th>Harga</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1 Hari</td><td>Rp 3.000</td></tr>
+                            <tr><td>1 Minggu</td><td>Rp 10.000</td></tr>
+                            <tr><td>1 Bulan</td><td>Rp 25.000</td></tr>
+                            <tr><td>1 Tahun</td><td>Rp 100.000</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Personal Bot -->
+                <div class="price-card">
+                    <h3><i class="fas fa-mobile-alt"></i> JadiBot WhatsApp</h3>
+                    <table class="price-table">
+                        <thead>
+                            <tr>
+                                <th>Paket</th>
+                                <th>Harga</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Per Jam</td><td>Rp 2.000</td></tr>
+                            <tr><td>Harian</td><td>Rp 10.000</td></tr>
+                            <tr><td>Mingguan</td><td>Rp 50.000</td></tr>
+                            <tr><td>Bulanan</td><td>Rp 150.000</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Flash Sale Paripanels - Diperbarui -->
+                <div class="price-card paripanels-card">
+                    <h3><i class="fas fa-server"></i> Paripanels <span class="flash-sale-badge"> COMING SOON </span></h3>
+                    <table class="price-table">
+                        <thead>
+                            <tr>
+                                <th>Plan</th>
+                                <th><i class="fas fa-memory spec-icon"></i> RAM</th>
+                                <th><i class="fas fa-hdd spec-icon"></i> Disk</th>
+                                <th><i class="fas fa-microchip spec-icon"></i> CPU</th>
+                                <th>Harga</th>
+                                <th>Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Ekonomi <span class="plan-badge economy-badge">Value</span></td>
+                                <td>1.5GB</td>
+                                <td>2GB</td>
+                                <td>50%</td>
+                                <td>Rp 4.440</td>
+                                <td class="keterangan-cell">Cocok untuk coba bot / kaum mendang mending</td>
+                            </tr>
+                            <tr>
+                                <td>Ekonomi+ <span class="plan-badge economy-badge">Best Value</span></td>
+                                <td>3GB</td>
+                                <td>5GB</td>
+                                <td>70%</td>
+                                <td>Rp 8.880</td>
+                                <td class="keterangan-cell">Untuk pemula yang ingin belajar hosting bot</td>
+                            </tr>
+                            <tr>
+                                <td>Premium <span class="plan-badge premium-badge">Popular</span></td>
+                                <td>4GB</td>
+                                <td>7GB</td>
+                                <td>90%</td>
+                                <td>Rp 12.960</td>
+                                <td class="keterangan-cell">Cocok untuk bot pribadi dengan fitur standar</td>
+                            </tr>
+                            <tr>
+                                <td>Premium+ <span class="plan-badge premium-badge">Enhanced</span></td>
+                                <td>5GB</td>
+                                <td>9GB</td>
+                                <td>120%</td>
+                                <td>Rp 14.760</td>
+                                <td class="keterangan-cell">Untuk bot dengan fitur lengkap dan stabil</td>
+                            </tr>
+                            <tr>
+                                <td>Business <span class="plan-badge business-badge">Pro</span></td>
+                                <td>6GB</td>
+                                <td>13GB</td>
+                                <td>140%</td>
+                                <td>Rp 19.440</td>
+                                <td class="keterangan-cell">Cocok untuk bisnis kecil dengan traffic sedang</td>
+                            </tr>
+                            <tr>
+                                <td>Business+ <span class="plan-badge business-badge">Advanced</span></td>
+                                <td>7GB</td>
+                                <td>15GB</td>
+                                <td>160%</td>
+                                <td>Rp 21.600</td>
+                                <td class="keterangan-cell">Untuk bot dengan traffic tinggi dan fitur kompleks</td>
+                            </tr>
+                            <tr>
+                                <td>Ultra <span class="plan-badge ultra-badge">Max Power</span></td>
+                                <td>10GB</td>
+                                <td>20GB</td>
+                                <td>200%</td>
+                                <td>Rp 27.200</td>
+                                <td class="keterangan-cell">Untuk enterprise dengan kebutuhan maksimal</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Benefits Card -->
+            <div class="benefits-card fade-in">
+                <h3><i class="fas fa-gift"></i> Keuntungan & Fasilitas</h3>
+                <div class="benefits-list">
+                    <div class="benefit-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Akses semua fitur premium</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-infinity"></i>
+                        <span>Tanpa limit pemakaian</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Aktif 24/7 tanpa gangguan</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-headset"></i>
+                        <span>Support teknis 24 jam</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-users-cog"></i>
+                        <span>Grup support aktif</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-rocket"></i>
+                        <span>Prioritas respon cepat</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-cogs"></i>
+                        <span>Free setup awal</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>Update rutin setiap minggu</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-tools"></i>
+                        <span>Multi-fitur: Admin Tools, Game, Anti-Spam</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Garansi 30 hari (S&K berlaku)</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-code"></i>
+                        <span>Pre-installed: PHP, Python3, Node.js, dll</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Bisa request fitur tambahan</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Payment Section -->
+    <section id="payment" class="section payment">
+        <div class="container">
+            <h2 class="fade-in">Metode Pembayaran</h2>
+            <div class="payment-container fade-in">
+                <!-- QRIS Section - Updated with Image -->
+                <div class="qris-section">
+                    <h3><i class="fas fa-qrcode"></i> QRIS Payment</h3>
+                    <div class="qris-code">
+                        <img src="qris.jpg" alt="QRIS Code">
+                    </div>
+                    <p style="margin-top:1rem; color:var(--text-color); opacity:0.8;">Scan QR code di atas untuk pembayaran instan</p>
+                </div>
+
+                <!-- Payment Methods -->
+                <div class="payment-methods">
+                    <h3><i class="fas fa-credit-card"></i> E-Wallet</h3>
+                    <div class="payment-item">
+                        <div class="payment-label">
+                            <i class="fab fa-google-pay"></i>
+                            <span>DANA</span>
+                        </div>
+                        <div class="payment-number">0877-1110-5760</div>
+                    </div>
+                    <div class="payment-item">
+                        <div class="payment-label">
+                            <i class="fas fa-shopping-bag"></i>
+                            <span>ShopeePay</span>
+                        </div>
+                        <div class="payment-number">0877-1110-5760</div>
+                    </div>
+                    <div class="payment-item">
+                        <div class="payment-label">
+                            <i class="fas fa-motorcycle"></i>
+                            <span>GoPay</span>
+                        </div>
+                        <div class="payment-number">0877-1110-5760</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section - Diperbarui -->
+    <section id="contact" class="section contact">
+        <div class="container">
+            <h2 class="fade-in">Hubungi Kami</h2>
+            <div class="contact-grid fade-in">
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <div class="contact-title">WhatsApp Owner</div>
+                    <a href="https://wa.me/6287778032605" class="contact-link" target="_blank">
+                        <i class="fas fa-external-link-alt"></i> Chat Owner
+                    </a>
+                </div>
+
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <div class="contact-title">Grup Bot Support</div>
+                    <a href="https://chat.whatsapp.com/FeoIQrt8bDlI6WsWMxS4Vg" class="contact-link" target="_blank">
+                        <i class="fas fa-users"></i> Join Grup
+                    </a>
+                </div>
+
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <i class="fab fa-telegram"></i>
+                    </div>
+                    <div class="contact-title">Telegram Owner</div>
+                    <a href="https://t.me/paridevv" class="contact-link" target="_blank">
+                        <i class="fab fa-telegram"></i> Chat Telegram
+                    </a>
+                </div>
+
+                <div class="contact-card channel-card">
+                    <div class="contact-icon">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <div class="contact-title">Saluran WhatsApp</div>
+                    <a href="https://whatsapp.com/channel/0029Vb5jB8rEKyZHigrRo403" class="contact-link" target="_blank">
+                        <i class="fas fa-bullhorn"></i> Join Saluran
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Music Control -->
+    <button class="music-control" id="musicToggle">
+        <i class="fas fa-music"></i>
+    </button>
+
+    <!-- Background Music -->
+    <audio id="backgroundMusic" loop>
+        <source src="lagu.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Initialize particles.js
+        document.addEventListener('DOMContentLoaded', function() {
+            particlesJS('particles-js', {
+                "particles": {
+                    "number": {
+                        "value": 80,
+                        "density": {
+                            "enable": true,
+                            "value_area": 800
+                        }
+                    },
+                    "color": {
+                        "value": "#4a6fa5" // Using your accent color
+                    },
+                    "shape": {
+                        "type": "circle",
+                        "stroke": {
+                            "width": 0,
+                            "color": "#000000"
+                        }
+                    },
+                    "opacity": {
+                        "value": 0.5,
+                        "random": false,
+                        "anim": {
+                            "enable": false,
+                            "speed": 1,
+                            "opacity_min": 0.1,
+                            "sync": false
+                        }
+                    },
+                    "size": {
+                        "value": 3,
+                        "random": true,
+                        "anim": {
+                            "enable": false,
+                            "speed": 40,
+                            "size_min": 0.1,
+                            "sync": false
+                        }
+                    },
+                    "line_linked": {
+                        "enable": true,
+                        "distance": 150,
+                        "color": "#4a6fa5",
+                        "opacity": 0.4,
+                        "width": 1
+                    },
+                    "move": {
+                        "enable": true,
+                        "speed": 2,
+                        "direction": "none",
+                        "random": false,
+                        "straight": false,
+                        "out_mode": "out",
+                        "bounce": false,
+                        "attract": {
+                            "enable": false,
+                            "rotateX": 600,
+                            "rotateY": 1200
+                        }
+                    }
+                },
+                "interactivity": {
+                    "detect_on": "canvas",
+                    "events": {
+                        "onhover": {
+                            "enable": true,
+                            "mode": "grab"
+                        },
+                        "onclick": {
+                            "enable": true,
+                            "mode": "push"
+                        },
+                        "resize": true
+                    },
+                    "modes": {
+                        "grab": {
+                            "distance": 140,
+                            "line_linked": {
+                                "opacity": 1
+                            }
+                        },
+                        "bubble": {
+                            "distance": 400,
+                            "size": 40,
+                            "duration": 2,
+                            "opacity": 8,
+                            "speed": 3
+                        },
+                        "repulse": {
+                            "distance": 200,
+                            "duration": 0.4
+                        },
+                        "push": {
+                            "particles_nb": 4
+                        },
+                        "remove": {
+                            "particles_nb": 2
+                        }
+                    }
+                },
+                "retina_detect": true
+            });
+        });
+
+        // Mobile Menu Toggle
+        const mobileMenu = document.querySelector('.mobile-menu');
+        const navLinks = document.querySelector('.nav-links');
+        const menuOverlay = document.createElement('div');
+        menuOverlay.classList.add('menu-overlay');
+        document.body.appendChild(menuOverlay);
+
+        mobileMenu.addEventListener('click', () => {
+            mobileMenu.classList.toggle('active');
+            navLinks.classList.toggle('active');
+            menuOverlay.classList.toggle('active');
+            
+            // Toggle body scroll
+            document.body.style.overflow = navLinks.classList.contains('active') ? 'hidden' : '';
+        });
+
+        // Close menu when clicking overlay
+        menuOverlay.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
+            navLinks.classList.remove('active');
+            menuOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        // Close mobile menu when clicking on links
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+                navLinks.classList.remove('active');
+                menuOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            });
+        });
+
+        // Smooth Scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Fade In Animation on Scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Navbar Scroll Effect - Diperbarui
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 100) {
+                if (document.body.classList.contains('dark-mode')) {
+                    navbar.style.background = 'rgba(30, 30, 30, 0.98)';
+                } else {
+                    navbar.style.background = 'rgba(255, 255, 255, 0.98)';
+                }
+                navbar.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.1)';
+            } else {
+                navbar.style.background = 'var(--navbar-bg)';
+                navbar.style.boxShadow = 'none';
+            }
+        });
+
+        // Music Control
+        const musicToggle = document.getElementById('musicToggle');
+        const backgroundMusic = document.getElementById('backgroundMusic');
+        let isPlaying = false;
+
+        musicToggle.addEventListener('click', () => {
+            if (isPlaying) {
+                backgroundMusic.pause();
+                musicToggle.innerHTML = '<i class="fas fa-music"></i>';
+                isPlaying = false;
+            } else {
+                backgroundMusic.play().catch(e => {
+                    console.log('Autoplay prevented:', e);
+                    // Fallback untuk browser yang memblokir autoplay
+                    alert('Klik tombol musik untuk memutar background music');
+                });
+                musicToggle.innerHTML = '<i class="fas fa-pause"></i>';
+                isPlaying = true;
+            }
+        });
+
+        // Auto-play music (dengan fallback)
+        document.addEventListener('click', () => {
+            if (!isPlaying) {
+                backgroundMusic.play().then(() => {
+                    musicToggle.innerHTML = '<i class="fas fa-pause"></i>';
+                    isPlaying = true;
+                }).catch(e => {
+                    console.log('Tidak dapat memutar musik:', e);
+                });
+            }
+        }, { once: true });
+
+        // Theme Toggle Functionality - Improved
+        const themeToggle = document.getElementById('themeToggle');
+        const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+        // Check for saved theme preference or use system preference
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme === 'dark' || (!currentTheme && prefersDarkScheme.matches)) {
+            document.body.classList.add('dark-mode');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const theme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+            localStorage.setItem('theme', theme);
+            
+            // Update particles color based on theme
+            if (window.pJSDom && window.pJSDom[0]) {
+                const particles = window.pJSDom[0].pJS;
+                particles.particles.color.value = document.body.classList.contains('dark-mode') ? '#5d8bf4' : '#4a6fa5';
+                particles.particles.line_linked.color = document.body.classList.contains('dark-mode') ? '#5d8bf4' : '#4a6fa5';
+                particles.fn.particlesRefresh();
+            }
+        });
+
+        // Parallax Effect untuk Home Section
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const home = document.querySelector('.banner-section');
+            const homeContent = document.querySelector('.banner-content');
+            
+            if (home && homeContent) {
+                homeContent.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+
+        // Typing Effect untuk Home Title
+        function typeWriter(element, text, speed = 100) {
+            let i = 0;
+            element.innerHTML = '';
+            
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        // Inisialisasi typing effect setelah DOM loaded
+        window.addEventListener('load', () => {
+            const homeTitle = document.querySelector('.banner-content h1');
+            if (homeTitle) {
+                const originalText = homeTitle.textContent;
+                typeWriter(homeTitle, originalText, 150);
+            }
+        });
+
+        // Counter Animation untuk Stats dan Price Cards
+        function animateCounters() {
+            // Animate Stats
+            const userCount = document.getElementById('userCount');
+            const featureCount = document.getElementById('featureCount');
+            const uptimeCount = document.getElementById('uptimeCount');
+            
+            const targetUsers = 1000;
+            const targetFeatures = 500;
+            const targetUptime = 99.9;
+            
+            let currentUsers = 0;
+            let currentFeatures = 0;
+            let currentUptime = 0;
+            
+            const userIncrement = targetUsers / 50;
+            const featureIncrement = targetFeatures / 30;
+            const uptimeIncrement = targetUptime / 20;
+            
+            const userTimer = setInterval(() => {
+                currentUsers += userIncrement;
+                if (currentUsers >= targetUsers) {
+                    currentUsers = targetUsers;
+                    clearInterval(userTimer);
+                }
+                userCount.textContent = Math.floor(currentUsers) + '+';
+            }, 30);
+            
+            const featureTimer = setInterval(() => {
+                currentFeatures += featureIncrement;
+                if (currentFeatures >= targetFeatures) {
+                    currentFeatures = targetFeatures;
+                    clearInterval(featureTimer);
+                }
+                featureCount.textContent = Math.floor(currentFeatures) + '+';
+            }, 50);
+            
+            const uptimeTimer = setInterval(() => {
+                currentUptime += uptimeIncrement;
+                if (currentUptime >= targetUptime) {
+                    currentUptime = targetUptime;
+                    clearInterval(uptimeTimer);
+                }
+                uptimeCount.textContent = currentUptime.toFixed(1) + '%';
+            }, 50);
+
+            // Animate Price Cards
+            const counters = document.querySelectorAll('.price-table td:last-child');
+            
+            counters.forEach(counter => {
+                const text = counter.textContent;
+                const match = text.match(/Rp\s*([\d.,]+)/);
+                
+                if (match) {
+                    const targetValue = parseInt(match[1].replace(/[.,]/g, ''));
+                    let currentValue = 0;
+                    const increment = targetValue / 50;
+                    const timer = setInterval(() => {
+                        currentValue += increment;
+                        if (currentValue >= targetValue) {
+                            currentValue = targetValue;
+                            clearInterval(timer);
+                        }
+                        counter.textContent = `Rp ${Math.floor(currentValue).toLocaleString('id-ID')}`;
+                    }, 30);
+                }
+            });
+        }
+
+        // Trigger counter animation ketika home section terlihat
+        const homeSection = document.querySelector('.home-container');
+        if (homeSection) {
+            const homeObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateCounters();
+                        homeObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.3 });
+            
+            homeObserver.observe(homeSection);
+        }
+
+        // Floating Animation untuk CTA Button
+        const ctaButton = document.querySelector('.cta-button');
+        if (ctaButton) {
+            setInterval(() => {
+                ctaButton.style.transform = 'translateY(-2px) scale(1.02)';
+                setTimeout(() => {
+                    ctaButton.style.transform = 'translateY(0) scale(1)';
+                }, 1000);
+            }, 3000);
+        }
+
+        // Copy payment number on click
+        document.querySelectorAll('.payment-number').forEach(element => {
+            element.style.cursor = 'pointer';
+            element.title = 'Klik untuk copy nomor';
+            
+            element.addEventListener('click', () => {
+                const text = element.textContent;
+                navigator.clipboard.writeText(text).then(() => {
+                    const originalText = element.textContent;
+                    element.textContent = 'Copied!';
+                    element.style.background = 'rgba(74, 111, 165, 0.3)';
+                    
+                    setTimeout(() => {
+                        element.textContent = originalText;
+                        element.style.background = 'rgba(74, 111, 165, 0.1)';
+                    }, 1500);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                });
+            });
+        });
+
+        // Easter Egg - Konami Code
+        let konamiCode = [];
+        const konamiSequence = [
+            'ArrowUp', 'ArrowUp', 
+            'ArrowDown', 'ArrowDown',
+            'ArrowLeft', 'ArrowRight', 
+            'ArrowLeft', 'ArrowRight',
+            'KeyB', 'KeyA'
+        ];
+
+        document.addEventListener('keydown', (e) => {
+            konamiCode.push(e.code);
+            konamiCode = konamiCode.slice(-konamiSequence.length);
+            
+            if (JSON.stringify(konamiCode) === JSON.stringify(konamiSequence)) {
+                // Easter egg activated!
+                document.body.style.animation = 'rainbow 2s infinite';
+                setTimeout(() => {
+                    document.body.style.animation = '';
+                    alert('🎉 Easter Egg Activated! PARIBOTZ Special Mode! 🎉');
+                }, 2000);
+            }
+        });
+        // CSS untuk rainbow effect
+        const rainbowStyle = document.createElement('style');
+        rainbowStyle.textContent = `
+            @keyframes rainbow {
+                0% { filter: hue-rotate(0deg); }
+                50% { filter: hue-rotate(180deg); }
+                100% { filter: hue-rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(rainbowStyle);
+    </script>
+</body>
+</html>
